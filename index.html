@@ -428,6 +428,13 @@
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 18px; cursor: pointer; }
     .check-row input { width: 16px; height: 16px; }
   </style>
+  <!-- SweetAlert2 untuk notifikasi. Bila gagal dimuat (offline), aplikasi memakai dialog bawaan browser. -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .swal2-popup { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; border-radius: 12px; }
+    .swal2-html-container { font-size: 0.95rem; }
+    .swal-rekap { text-align: left; margin: 0 auto; display: inline-block; line-height: 1.9; }
+  </style>
 </head>
 <body>
 
@@ -695,6 +702,27 @@
     };
 
     function $(id) { return document.getElementById(id); }
+
+    /* ---------- Notifikasi (SweetAlert2, dengan cadangan dialog bawaan) ---------- */
+    const WARNA = { primer: '#0f4c81', hijau: '#16a34a', merah: '#dc2626', abu: '#64748b' };
+    function adaSwal() { return typeof window.Swal !== 'undefined'; }
+    function pesan(icon, title, text) {
+      if (adaSwal()) return Swal.fire({ icon, title, text, confirmButtonText: 'OK', confirmButtonColor: WARNA.primer });
+      alert(title + (text ? '\n\n' + text : ''));
+      return Promise.resolve();
+    }
+    async function konfirmasi({ title, text, html, icon = 'question', ok = 'Ya', batal = 'Batal', warnaOk = WARNA.primer }) {
+      if (adaSwal()) {
+        const r = await Swal.fire({ icon, title, text, html, showCancelButton: true, confirmButtonText: ok,
+          cancelButtonText: batal, confirmButtonColor: warnaOk, cancelButtonColor: WARNA.abu, reverseButtons: true, focusCancel: true });
+        return r.isConfirmed;
+      }
+      return confirm(title + (text ? '\n\n' + text : ''));
+    }
+    function toast(icon, title) {
+      if (!adaSwal()) return;
+      Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer: 2500, timerProgressBar: true });
+    }
     function escapeHtml(str) {
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -786,10 +814,11 @@
       return order;
     }
 
-    function startSimulasi() {
+    async function startSimulasi() {
       const nama = $('simNama').value.trim();
-      if (!nama) { alert('Silakan isi Nama Peserta PPG terlebih dahulu.'); $('simNama').focus(); return; }
-      if (store.get(KEY_SESI) && !confirm('Sesi simulasi lama yang belum selesai akan dihapus. Lanjutkan?')) return;
+      if (!nama) { await pesan('warning', 'Nama belum diisi', 'Silakan isi Nama Peserta PPG terlebih dahulu.'); $('simNama').focus(); return; }
+      if (store.get(KEY_SESI) && !(await konfirmasi({ icon: 'warning', title: 'Mulai simulasi baru?',
+        text: 'Sesi simulasi lama yang belum selesai akan dihapus.', ok: 'Ya, mulai baru', warnaOk: WARNA.merah }))) return;
 
       const durasiMenit = Number($('simDurasi').value) || 120;
       // Ambil acak 35 PCK + 30 SJT dari seluruh paket (atau semua bila bank soal lebih sedikit).
@@ -808,9 +837,9 @@
       launchExamWorkspace();
     }
 
-    function startLatihan() {
+    async function startLatihan() {
       const nama = $('latNama').value.trim();
-      if (!nama) { alert('Silakan isi Nama Peserta terlebih dahulu.'); $('latNama').focus(); return; }
+      if (!nama) { await pesan('warning', 'Nama belum diisi', 'Silakan isi Nama Peserta terlebih dahulu.'); $('latNama').focus(); return; }
       const paket = $('latPaket').value;
       const acak = $('latAcak').checked;
       let soal = paket === '__semua__' ? [...APP_DATA.soalList] : APP_DATA.soalList.filter(s => s.paket === paket);
@@ -868,7 +897,11 @@
           const sisa = sisaDetik();
           box.textContent = fmtWaktu(sisa);
           if (sisa <= 300) box.classList.add('danger'); else if (sisa <= 900) box.classList.add('warn');
-          if (sisa <= 0) { clearInterval(timerInterval); submitExam(true); }
+          if (sisa <= 0) {
+            clearInterval(timerInterval);
+            submitExam(true);
+            pesan('info', 'Waktu habis', 'Jawaban Anda dikumpulkan otomatis.');
+          }
         } else {
           box.textContent = fmtWaktu((Date.now() - EXAM.startTime) / 1000);
         }
@@ -958,7 +991,25 @@
       document.querySelectorAll('.nav-cell').forEach((c, i) => c.classList.toggle('active', i === EXAM.currentIndex));
     }
 
-    function openConfirmModal() {
+    async function openConfirmModal() {
+      if (adaSwal()) {
+        const total = EXAM.questions.length;
+        const answered = Object.keys(EXAM.answers).length;
+        const kosong = total - answered;
+        const ok = await konfirmasi({
+          icon: kosong > 0 ? 'warning' : 'question',
+          title: 'Kumpulkan jawaban?',
+          html: `<div class="swal-rekap">✅ Sudah dijawab: <b>${answered}</b> soal<br>` +
+                `🟨 Ditandai ragu-ragu: <b>${Object.keys(EXAM.doubts).length}</b> soal<br>` +
+                `⬜ Belum dijawab: <b>${kosong}</b> soal${kosong > 0 ? ' (bernilai 0)' : ''}</div>`,
+          ok: 'Ya, kumpulkan', batal: 'Periksa lagi', warnaOk: WARNA.hijau
+        });
+        if (ok) submitExam(false);
+        return;
+      }
+      bukaModalBawaan();
+    }
+    function bukaModalBawaan() {
       const total = EXAM.questions.length;
       const answered = Object.keys(EXAM.answers).length;
       $('modalSummaryText').innerHTML =
@@ -1007,11 +1058,13 @@
         APP_DATA.riwayat = data.riwayat || APP_DATA.riwayat;
         renderRiwayat(APP_DATA.riwayat);
         tampilkanHasil(pending, data.hasil);
+        toast('success', 'Hasil tersimpan di Spreadsheet');
       }).catch(err => {
         $('sendingMsg').classList.add('hidden');
         $('sendingError').classList.remove('hidden');
         $('sendingErrorText').textContent = err.message;
         $('btnRetry').disabled = false;
+        pesan('error', 'Gagal mengirim jawaban', 'Jawaban tetap tersimpan di perangkat ini. Periksa koneksi, lalu klik "Coba Kirim Lagi".');
       });
     }
     function kirimUlangPending() {
@@ -1023,8 +1076,9 @@
       $('pendingBanner').classList.toggle('hidden', !p);
       if (p) $('pendingText').textContent = `${p.payload.nama} · ${p.payload.paket} · ${p.payload.questionIds.length} soal.`;
     }
-    function buangPending() {
-      if (!confirm('Jawaban yang belum terkirim akan dihapus permanen. Lanjutkan?')) return;
+    async function buangPending() {
+      if (!(await konfirmasi({ icon: 'warning', title: 'Buang jawaban?', text: 'Jawaban yang belum terkirim akan dihapus permanen.',
+        ok: 'Ya, buang', warnaOk: WARNA.merah }))) return;
       store.del(KEY_PENDING);
       checkPending();
     }
