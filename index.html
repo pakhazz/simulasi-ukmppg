@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT Simulasi &amp; Latihan UP PPG Matematika</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --primary-light: #e8f1f8;
+      --accent: #16a34a;
+      --warning: #eab308;
+      --warning-bg: #fef9c3;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --font-scale: 1rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Top Navbar */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand p { font-size: 0.78rem; opacity: 0.85; }
+
+    .container { max-width: 1220px; margin: 20px auto; padding: 0 16px; }
+
+    /* Menu Tabs */
+    .menu-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+    }
+    .badge-new {
+      background: var(--warning);
+      color: #1e293b;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Card & Form */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .card-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    .info-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+    }
+    .info-box ul { margin-left: 18px; margin-top: 6px; }
+    .info-box li { margin-bottom: 4px; }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-warning { background: var(--warning); color: #1e293b; }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: var(--primary); }
+
+    /* CBT Exam Workspace */
+    .cbt-header {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .cbt-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .font-controls { display: flex; gap: 4px; }
+    .font-btn {
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .timer-box {
+      font-family: 'Courier New', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #38bdf8;
+      letter-spacing: 1px;
+    }
+    .timer-box.warn { background: var(--warning-bg); color: #854d0e; border: 1px solid var(--warning); }
+    .timer-box.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.65; } }
+
+    .cbt-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .cbt-layout { grid-template-columns: 1fr; }
+    }
+
+    .question-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .q-number { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+    .q-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .q-stem {
+      font-size: var(--font-scale);
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.12s;
+      font-size: var(--font-scale);
+    }
+    .option-item:hover { border-color: var(--primary); background: #f8fafc; }
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .option-letter {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      margin-top: 1px;
+    }
+    .option-item.selected .option-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .q-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Navigation Grid */
+    .nav-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: sticky;
+      top: 76px;
+    }
+    .nav-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; }
+    .nav-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-height: 370px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .nav-cell {
+      height: 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .nav-cell.answered { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .nav-cell.doubt { background: #fef08a; border-color: #ca8a04; color: #713f12; }
+    .nav-cell.active { outline: 2.5px solid var(--primary); outline-offset: 1px; }
+    .nav-cell span.ans-mini {
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+
+    /* Result & Analysis */
+    .score-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.65rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .status-pass { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .status-fail { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: var(--primary-dark); }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .pembahasan-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .hidden { display: none !important; }
+    .loader { text-align: center; padding: 50px 20px; color: var(--muted); font-weight: 600; }
+    .note-target { font-size: 0.72rem; font-weight: 600; opacity: 0.8; margin-top: 2px; }
+    .error-box { background: var(--danger-bg); border-left: 4px solid var(--danger); padding: 14px 16px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 14px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 18px; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">UKMPPG</span>
+      <div>
+        <h1>Sistem CBT Simulasi &amp; Latihan UP PPG Matematika</h1>
+        <p>Kisi-Kisi UP (KL-1 s.d. KL-8 · PCK &amp; SJT) · Soal latihan, bukan soal ujian asli</p>
+      </div>
+    </div>
+    <div id="topStatus" style="font-size:0.82rem; opacity:0.9;">Memuat bank soal...</div>
+  </header>
+
+  <main class="container">
+    <div id="loaderView" class="card loader">Mengambil data bank soal dari Spreadsheet...</div>
+
+    <!-- HOME / MENU UTAMA -->
+    <section id="homeView" class="hidden">
+      <div id="pendingBanner" class="info-box hidden" style="background:#fee2e2; border-left-color:#dc2626;">
+        <strong>Ada jawaban yang belum terkirim ke server.</strong>
+        <p id="pendingText" style="margin:4px 0 10px;"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="kirimUlangPending()">Kirim Sekarang</button>
+          <button class="btn btn-outline" onclick="buangPending()">Buang</button>
+        </div>
+      </div>
+
+      <div class="menu-tabs">
+        <button class="tab-btn active" onclick="switchMenu('simulasi')">
+          🖥️ Simulasi UP (CBT) <span class="badge-new">MIRIP UJIAN</span>
+        </button>
+        <button class="tab-btn" onclick="switchMenu('latihan')">📝 Latihan Per Paket</button>
+        <button class="tab-btn" onclick="switchMenu('riwayat')">📊 Riwayat Nilai</button>
+      </div>
+
+      <!-- PANEL 1: SIMULASI -->
+      <div id="panelSimulasi" class="card">
+        <div class="card-title">Simulasi Ujian Pengetahuan (UP) — Format CBT</div>
+        <div class="card-desc">
+          Hitung mundur waktu, penanda ragu-ragu, navigasi nomor soal, urutan soal dan opsi diacak,
+          label kisi-kisi disembunyikan selama ujian. Kunci dan pembahasan baru tampil setelah jawaban dikumpulkan.
+        </div>
+
+        <div id="resumeBanner" class="info-box hidden" style="background:#fef9c3; border-left-color:#eab308;">
+          <strong>Ditemukan sesi Simulasi UP yang belum selesai.</strong>
+          <p id="resumeText" style="margin:4px 0 10px;"></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-warning" onclick="resumeSimulasi()">Lanjutkan Simulasi</button>
+            <button class="btn btn-outline" onclick="discardSavedSimulasi()">Hapus Sesi Tersimpan</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="simNama">Nama Peserta PPG</label>
+            <input type="text" id="simNama" class="form-control" maxlength="80" placeholder="Masukkan nama lengkap Anda" />
+          </div>
+          <div class="form-group">
+            <label for="simUrutan">Susunan Soal Ujian</label>
+            <select id="simUrutan" class="form-control">
+              <option value="sesi">Bagian PCK lalu bagian SJT (masing-masing diacak)</option>
+              <option value="acak_total">Acak campuran PCK dan SJT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="simDurasi">Alokasi Waktu Ujian</label>
+            <select id="simDurasi" class="form-control">
+              <option value="110">110 menit (proporsional untuk 60 soal)</option>
+              <option value="120">120 menit (setara waktu tes objektif UP)</option>
+              <option value="90">90 menit (latihan cepat)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Ketentuan &amp; Sistem Penilaian Simulasi:</strong>
+          <ul>
+            <li><strong>Komposisi:</strong> <span id="infoKomposisi">-</span>. Komposisi UP 2025: 35 PCK + 30 SJT dalam 120 menit, lalu 1 uraian studi kasus 30 menit (belum ada di simulasi ini).</li>
+            <li><strong>PCK:</strong> benar = <code>1 poin</code>, salah/kosong = <code>0 poin</code>.</li>
+            <li><strong>SJT:</strong> poin = bobot opsi yang dipilih, <code>1–5</code> (opsi terbaik = 5), kosong = <code>0</code>.</li>
+            <li><strong>Nilai (%):</strong> <code>(PCK benar + poin SJT/5) / jumlah soal × 100</code>.</li>
+            <li><strong>Target latihan:</strong> ≥ <span class="target-val">70</span>%. Ini target pribadi, <em>bukan</em> batas lulus resmi UP. Bobot SJT juga penilaian penyusun, bukan kunci resmi.</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-primary" onclick="startSimulasi()">Mulai Simulasi UP Sekarang →</button>
+      </div>
+
+      <!-- PANEL 2: LATIHAN -->
+      <div id="panelLatihan" class="card hidden">
+        <div class="card-title">Latihan Soal Per Paket (Tanpa Batas Waktu)</div>
+        <div class="card-desc">Untuk pendalaman per paket. Label Kompetensi Lulusan (KL) ditampilkan di setiap soal.</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="latNama">Nama Peserta</label>
+            <input type="text" id="latNama" class="form-control" maxlength="80" placeholder="Masukkan nama lengkap Anda" />
+          </div>
+          <div class="form-group">
+            <label for="latPaket">Pilih Paket Soal</label>
+            <select id="latPaket" class="form-control"></select>
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="latAcak" checked /> Acak urutan soal dan urutan opsi jawaban</label>
+        <button class="btn btn-success" onclick="startLatihan()">Mulai Latihan Paket →</button>
+      </div>
+
+      <!-- PANEL 3: RIWAYAT -->
+      <div id="panelRiwayat" class="card hidden">
+        <div class="card-title">Riwayat Nilai Terakhir (Sheet Hasil)</div>
+        <div class="card-desc">Menampilkan 15 catatan pengerjaan terakhir yang tersimpan di Spreadsheet.</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Waktu</th><th>Nama</th><th>Mode / Paket</th><th>PCK</th><th>SJT</th><th>Nilai (%)</th></tr></thead>
+            <tbody id="riwayatTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE CBT -->
+    <section id="examView" class="hidden">
+      <div class="cbt-header">
+        <div class="cbt-meta">
+          <span id="examModeBadge" class="mode-pill">SIMULASI UP (CBT)</span>
+          <strong id="examUserLabel">Peserta</strong>
+          <span style="color:var(--muted); font-size:0.85rem;" id="examProgressText">Terjawab: 0 / 0</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="font-controls" title="Ukuran huruf soal">
+            <button class="font-btn" onclick="changeFont(-0.08)">A-</button>
+            <button class="font-btn" onclick="changeFont(0)">A</button>
+            <button class="font-btn" onclick="changeFont(0.08)">A+</button>
+          </div>
+          <div id="timerBox" class="timer-box">00:00</div>
+        </div>
+      </div>
+
+      <div class="cbt-layout">
+        <div class="question-card">
+          <div class="q-header">
+            <div class="q-number" id="qNumberTitle">Soal No. 1</div>
+            <div class="q-tag" id="qMetaTag">-</div>
+          </div>
+          <div class="q-stem" id="qStemText"></div>
+          <div class="options-list" id="qOptionsContainer"></div>
+          <div class="q-footer">
+            <button class="btn btn-outline" id="btnPrev" onclick="goQuestion(-1)">← Sebelumnya</button>
+            <label style="display:flex; align-items:center; gap:8px; background:var(--warning-bg); padding:8px 14px; border-radius:8px; border:1px solid var(--warning); cursor:pointer; font-weight:600; font-size:0.9rem;">
+              <input type="checkbox" id="chkDoubt" onchange="toggleDoubt()" style="width:16px; height:16px;" />
+              Ragu-Ragu
+            </label>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary" id="btnNext" onclick="goQuestion(1)">Selanjutnya →</button>
+              <button class="btn btn-success" id="btnFinish" onclick="openConfirmModal()">Selesai Ujian ✓</button>
+            </div>
+          </div>
+        </div>
+        <aside class="nav-panel">
+          <div class="nav-title">Navigasi Nomor Soal</div>
+          <div class="nav-legend">
+            <span><i class="legend-dot" style="background:#dcfce7; border:1px solid #16a34a;"></i>Dijawab</span>
+            <span><i class="legend-dot" style="background:#fef08a; border:1px solid #ca8a04;"></i>Ragu</span>
+            <span><i class="legend-dot" style="background:#fff; border:1px solid #cbd5e1;"></i>Kosong</span>
+          </div>
+          <div class="nav-grid" id="navGrid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MENGIRIM / GAGAL KIRIM -->
+    <section id="sendingView" class="hidden">
+      <div class="card">
+        <div id="sendingMsg" class="loader">Mengirim jawaban dan menilai...</div>
+        <div id="sendingError" class="hidden">
+          <div class="error-box">
+            <strong>Jawaban belum terkirim.</strong>
+            <div id="sendingErrorText" style="margin-top:4px;"></div>
+            <div style="margin-top:6px;">Jawaban Anda tersimpan di perangkat ini, jadi tidak hilang. Periksa koneksi, lalu coba lagi.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnRetry" onclick="kirimUlangPending()">Coba Kirim Lagi</button>
+            <button class="btn btn-outline" onclick="backToHome()">Kembali ke Menu (kirim nanti)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HASIL -->
+    <section id="resultView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <div class="card-title" id="resTitle">Hasil</div>
+            <div class="card-desc" id="resSubtitle" style="margin-bottom:0;"></div>
+          </div>
+          <button class="btn btn-primary" onclick="backToHome()">← Kembali ke Menu Utama</button>
+        </div>
+        <div class="score-banner">
+          <div class="stat-box" id="resStatusBox">
+            <div class="stat-label">NILAI AKHIR (%)</div>
+            <div class="stat-value" id="resNilai">0</div>
+            <div id="resStatusText" style="font-size:0.8rem; font-weight:700; margin-top:4px;"></div>
+            <div class="note-target">Target pribadi, bukan batas lulus resmi</div>
+          </div>
+          <div class="stat-box"><div class="stat-label">SKOR PCK (BENAR)</div><div class="stat-value" id="resPck">0 / 0</div></div>
+          <div class="stat-box"><div class="stat-label">POIN SJT</div><div class="stat-value" id="resSjt">0 / 0</div></div>
+          <div class="stat-box"><div class="stat-label">DURASI PENGERJAAN</div><div class="stat-value" id="resDurasi" style="font-size:1.3rem;">-</div></div>
+        </div>
+        <h3 style="font-size:1rem; margin-bottom:10px; color:var(--primary-dark);">Analisis Capaian per Kompetensi (dipisah PCK dan SJT)</h3>
+        <div style="overflow-x:auto; margin-bottom:8px;">
+          <table>
+            <thead><tr><th>Kode</th><th>Jenis</th><th>Jumlah Soal</th><th>Capaian Skor</th><th>Persentase</th></tr></thead>
+            <tbody id="klAnalysisBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">Pembahasan Butir Soal</div>
+          <select id="filterReview" class="form-control" style="max-width:280px;" onchange="renderReviewList()">
+            <option value="all">Tampilkan Semua Soal</option>
+            <option value="need_review">Hanya PCK Salah &amp; SJT Belum Maksimal (&lt;5)</option>
+            <option value="doubt">Hanya Soal yang Ditandai Ragu-Ragu</option>
+          </select>
+        </div>
+        <div class="card-desc" style="margin-bottom:12px;">Huruf opsi mengikuti urutan acak yang Anda lihat saat mengerjakan.</div>
+        <div id="reviewContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px; color:var(--primary-dark);">Konfirmasi Pengumpulan</h3>
+      <p id="modalSummaryText" style="font-size:0.92rem; margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">Kembali Periksa</button>
+        <button class="btn btn-success" id="btnConfirmSubmit" onclick="submitExam(false)">Ya, Kumpulkan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============ PENGATURAN: isi dengan URL /exec dari deployment Apps Script ============ */
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz0-pwjVE5SkD5vYBqz_RxzjB3cDwiKPMeVRtnc2qcnoHibGqzD7ODNwPfDGU9asdyIxA/exec';
+    const TARGET_LATIHAN = 70; // target pribadi (%), bukan batas lulus resmi
+    /* ===================================================================================== */
+
+    const KEY_SESI = 'up_ppg_simulasi_v2';
+    const KEY_PENDING = 'up_ppg_pending_v2';
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+    let APP_DATA = { paketList: [], soalList: [], riwayat: [] };
+    let EXAM = null;
+    let timerInterval = null;
+    let fontScale = 1.0;
+
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* penyimpanan tidak tersedia */ } },
+      del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showOnly(id) {
+      ['loaderView', 'homeView', 'examView', 'sendingView', 'resultView'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+      window.scrollTo(0, 0);
+    }
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function fmtWaktu(detik) {
+      detik = Math.max(0, Math.round(detik));
+      return `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`;
+    }
+
+    /* ---------- Komunikasi dengan Apps Script ---------- */
+    async function api(method, body) {
+      if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL) && !/^http:\/\/localhost/.test(API_URL)) {
+        throw new Error('API_URL belum diisi dengan URL /exec dari Apps Script.');
+      }
+      const opsi = method === 'GET'
+        ? { method: 'GET' }
+        // Tanpa header Content-Type agar tidak memicu preflight CORS.
+        : { method: 'POST', body: JSON.stringify(body) };
+      const url = method === 'GET' ? API_URL + '?action=data' : API_URL;
+      const res = await fetch(url, opsi);
+      if (!res.ok) throw new Error('Server membalas HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Permintaan gagal.');
+      return data;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.target-val').forEach(e => e.textContent = TARGET_LATIHAN);
+      api('GET').then(initApp).catch(err => {
+        $('loaderView').innerHTML = `<span style="color:#dc2626;">Gagal memuat data: ${escapeHtml(err.message)}</span>`;
+        $('topStatus').textContent = 'Tidak terhubung';
+      });
+    });
+
+    function initApp(data) {
+      APP_DATA = data;
+      const totalPck = APP_DATA.soalList.filter(s => s.jenis === 'PCK').length;
+      const totalSjt = APP_DATA.soalList.filter(s => s.jenis === 'SJT').length;
+      $('topStatus').textContent = `Bank soal: ${APP_DATA.soalList.length} butir (${totalPck} PCK · ${totalSjt} SJT)`;
+      $('infoKomposisi').textContent = `${totalPck} PCK + ${totalSjt} SJT (total ${APP_DATA.soalList.length} soal)`;
+
+      const sel = $('latPaket');
+      sel.innerHTML = '';
+      APP_DATA.paketList.forEach(p => {
+        const n = APP_DATA.soalList.filter(s => s.paket === p).length;
+        const opt = document.createElement('option');
+        opt.value = p; opt.textContent = `${p} (${n} soal)`;
+        sel.appendChild(opt);
+      });
+      const optAll = document.createElement('option');
+      optAll.value = '__semua__';
+      optAll.textContent = `Semua paket (${APP_DATA.soalList.length} soal)`;
+      sel.appendChild(optAll);
+
+      renderRiwayat(APP_DATA.riwayat);
+      showOnly('homeView');
+      checkSavedSimulasi();
+      checkPending();
+    }
+
+    function switchMenu(menu) {
+      const urut = ['simulasi', 'latihan', 'riwayat'];
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', urut[i] === menu));
+      $('panelSimulasi').classList.toggle('hidden', menu !== 'simulasi');
+      $('panelLatihan').classList.toggle('hidden', menu !== 'latihan');
+      $('panelRiwayat').classList.toggle('hidden', menu !== 'riwayat');
+    }
+
+    /* ---------- Memulai ujian ---------- */
+    function buatUrutanOpsi(soal, acak) {
+      const order = {};
+      soal.forEach(q => {
+        const ada = LETTERS.filter(l => q.opsi[l]);
+        order[q.id] = acak ? shuffleArray(ada) : ada;
+      });
+      return order;
+    }
+
+    function startSimulasi() {
+      const nama = $('simNama').value.trim();
+      if (!nama) { alert('Silakan isi Nama Peserta PPG terlebih dahulu.'); $('simNama').focus(); return; }
+      if (store.get(KEY_SESI) && !confirm('Sesi simulasi lama yang belum selesai akan dihapus. Lanjutkan?')) return;
+
+      const durasiMenit = Number($('simDurasi').value) || 110;
+      const soal = $('simUrutan').value === 'sesi'
+        ? [...shuffleArray(APP_DATA.soalList.filter(s => s.jenis === 'PCK')),
+           ...shuffleArray(APP_DATA.soalList.filter(s => s.jenis === 'SJT'))]
+        : shuffleArray(APP_DATA.soalList);
+      const now = Date.now();
+      EXAM = {
+        mode: 'SIMULASI', paketLabel: 'Simulasi UP (CBT)', nama,
+        questions: soal, order: buatUrutanOpsi(soal, true),
+        answers: {}, doubts: {}, currentIndex: 0,
+        timed: true, totalSeconds: durasiMenit * 60,
+        startTime: now, endTime: now + durasiMenit * 60 * 1000
+      };
+      saveSimulasiState();
+      launchExamWorkspace();
+    }
+
+    function startLatihan() {
+      const nama = $('latNama').value.trim();
+      if (!nama) { alert('Silakan isi Nama Peserta terlebih dahulu.'); $('latNama').focus(); return; }
+      const paket = $('latPaket').value;
+      const acak = $('latAcak').checked;
+      let soal = paket === '__semua__' ? [...APP_DATA.soalList] : APP_DATA.soalList.filter(s => s.paket === paket);
+      if (acak) soal = shuffleArray(soal);
+      EXAM = {
+        mode: 'LATIHAN', paketLabel: paket === '__semua__' ? 'Latihan · Semua paket' : `Latihan · ${paket}`, nama,
+        questions: soal, order: buatUrutanOpsi(soal, acak),
+        answers: {}, doubts: {}, currentIndex: 0,
+        timed: false, startTime: Date.now()
+      };
+      launchExamWorkspace();
+    }
+
+    /* ---------- Sesi tersimpan ---------- */
+    function sisaDetik() { return Math.max(0, Math.round((EXAM.endTime - Date.now()) / 1000)); }
+
+    function checkSavedSimulasi() {
+      const saved = store.get(KEY_SESI);
+      const banner = $('resumeBanner');
+      if (!saved || !saved.questions || !saved.questions.length || !saved.endTime) { banner.classList.add('hidden'); return; }
+      const sisa = Math.max(0, Math.round((saved.endTime - Date.now()) / 1000));
+      const n = Object.keys(saved.answers || {}).length;
+      $('resumeText').textContent = sisa > 0
+        ? `Peserta: ${saved.nama} · Terjawab ${n}/${saved.questions.length} · Sisa waktu ±${Math.ceil(sisa / 60)} menit (waktu tetap berjalan walaupun halaman ditutup).`
+        : `Peserta: ${saved.nama} · Terjawab ${n}/${saved.questions.length} · Waktu sudah habis. Klik "Lanjutkan" untuk mengumpulkan jawaban.`;
+      banner.classList.remove('hidden');
+    }
+    function resumeSimulasi() {
+      const saved = store.get(KEY_SESI);
+      if (!saved) return;
+      EXAM = saved;
+      EXAM.submitting = false;
+      launchExamWorkspace();
+    }
+    function discardSavedSimulasi() { store.del(KEY_SESI); $('resumeBanner').classList.add('hidden'); }
+    function saveSimulasiState() { if (EXAM && EXAM.mode === 'SIMULASI' && !EXAM.submitting) store.set(KEY_SESI, EXAM); }
+
+    /* ---------- Ruang ujian ---------- */
+    function launchExamWorkspace() {
+      showOnly('examView');
+      $('examModeBadge').textContent = EXAM.mode === 'SIMULASI' ? 'SIMULASI UP (CBT)' : EXAM.paketLabel.toUpperCase();
+      $('examUserLabel').textContent = EXAM.nama;
+      $('btnFinish').disabled = false;
+      renderNavGrid();
+      renderQuestion();
+      startClock();
+    }
+
+    function startClock() {
+      if (timerInterval) clearInterval(timerInterval);
+      const tick = () => {
+        const box = $('timerBox');
+        box.classList.remove('warn', 'danger');
+        if (EXAM.timed) {
+          const sisa = sisaDetik();
+          box.textContent = fmtWaktu(sisa);
+          if (sisa <= 300) box.classList.add('danger'); else if (sisa <= 900) box.classList.add('warn');
+          if (sisa <= 0) { clearInterval(timerInterval); submitExam(true); }
+        } else {
+          box.textContent = fmtWaktu((Date.now() - EXAM.startTime) / 1000);
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && EXAM && !EXAM.submitting && !$('examView').classList.contains('hidden')) startClock();
+    });
+
+    function changeFont(delta) {
+      fontScale = delta === 0 ? 1.0 : Math.min(1.3, Math.max(0.85, fontScale + delta));
+      document.documentElement.style.setProperty('--font-scale', fontScale + 'rem');
+    }
+
+    function hurufTampil(qid, asli) {
+      const i = (EXAM.order[qid] || []).indexOf(asli);
+      return i >= 0 ? LETTERS[i] : '';
+    }
+
+    function renderQuestion() {
+      const idx = EXAM.currentIndex;
+      const q = EXAM.questions[idx];
+      const total = EXAM.questions.length;
+      $('qNumberTitle').textContent = `Soal No. ${idx + 1} dari ${total}`;
+      // Simulasi: hanya jenis bagian yang tampil, tanpa label KL.
+      $('qMetaTag').textContent = EXAM.mode === 'SIMULASI'
+        ? (q.jenis === 'PCK' ? 'Bagian PCK' : 'Bagian SJT')
+        : `${q.jenis} · ${q.kl}`;
+      $('qStemText').textContent = q.soal;
+
+      const container = $('qOptionsContainer');
+      container.innerHTML = '';
+      const dipilih = EXAM.answers[q.id] || '';
+      EXAM.order[q.id].forEach((asli, i) => {
+        const div = document.createElement('div');
+        div.className = 'option-item' + (dipilih === asli ? ' selected' : '');
+        div.onclick = () => selectOption(asli);
+        div.innerHTML = `<div class="option-letter">${LETTERS[i]}</div><div style="flex:1;">${escapeHtml(q.opsi[asli])}</div>`;
+        container.appendChild(div);
+      });
+
+      $('chkDoubt').checked = Boolean(EXAM.doubts[q.id]);
+      $('btnPrev').disabled = idx === 0;
+      $('btnNext').disabled = idx === total - 1;
+      $('examProgressText').textContent = `Terjawab: ${Object.keys(EXAM.answers).length} / ${total}`;
+      updateNavGridHighlight();
+    }
+
+    function selectOption(asli) {
+      const q = EXAM.questions[EXAM.currentIndex];
+      EXAM.answers[q.id] = asli;
+      saveSimulasiState();
+      renderNavGrid();
+      renderQuestion();
+    }
+    function toggleDoubt() {
+      const q = EXAM.questions[EXAM.currentIndex];
+      if ($('chkDoubt').checked) EXAM.doubts[q.id] = true; else delete EXAM.doubts[q.id];
+      saveSimulasiState();
+      renderNavGrid();
+    }
+    function goQuestion(step) {
+      const next = EXAM.currentIndex + step;
+      if (next >= 0 && next < EXAM.questions.length) { EXAM.currentIndex = next; saveSimulasiState(); renderQuestion(); }
+    }
+    function jumpToQuestion(i) { EXAM.currentIndex = i; saveSimulasiState(); renderQuestion(); }
+
+    function renderNavGrid() {
+      const grid = $('navGrid');
+      grid.innerHTML = '';
+      EXAM.questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const ans = EXAM.answers[q.id];
+        let cls = 'nav-cell';
+        if (EXAM.doubts[q.id]) cls += ' doubt'; else if (ans) cls += ' answered';
+        if (idx === EXAM.currentIndex) cls += ' active';
+        btn.className = cls;
+        btn.onclick = () => jumpToQuestion(idx);
+        btn.innerHTML = `${idx + 1}${ans ? `<span class="ans-mini">${hurufTampil(q.id, ans)}</span>` : ''}`;
+        grid.appendChild(btn);
+      });
+    }
+    function updateNavGridHighlight() {
+      document.querySelectorAll('.nav-cell').forEach((c, i) => c.classList.toggle('active', i === EXAM.currentIndex));
+    }
+
+    function openConfirmModal() {
+      const total = EXAM.questions.length;
+      const answered = Object.keys(EXAM.answers).length;
+      $('modalSummaryText').innerHTML =
+        `Rekap pengerjaan Anda:<br><br>` +
+        `• <strong>Sudah dijawab:</strong> ${answered} soal<br>` +
+        `• <strong>Ditandai ragu-ragu:</strong> ${Object.keys(EXAM.doubts).length} soal<br>` +
+        `• <strong>Belum dijawab:</strong> ${total - answered} soal (bernilai 0)<br><br>` +
+        `Yakin ingin mengakhiri dan melihat hasil?`;
+      $('btnConfirmSubmit').disabled = false;
+      $('confirmModal').classList.add('open');
+    }
+    function closeConfirmModal() { $('confirmModal').classList.remove('open'); }
+
+    /* ---------- Pengumpulan & pengiriman ---------- */
+    function submitExam(isAuto) {
+      if (!EXAM || EXAM.submitting) return;          // cegah kirim ganda
+      EXAM.submitting = true;
+      $('btnConfirmSubmit').disabled = true;
+      $('btnFinish').disabled = true;
+      closeConfirmModal();
+      if (timerInterval) clearInterval(timerInterval);
+
+      const durasiDetik = EXAM.timed
+        ? Math.min(EXAM.totalSeconds, Math.round((Date.now() - EXAM.startTime) / 1000))
+        : Math.round((Date.now() - EXAM.startTime) / 1000);
+      const pending = {
+        isAuto, durasiDetik,
+        exam: EXAM,
+        payload: {
+          action: 'submit', nama: EXAM.nama, paket: EXAM.paketLabel,
+          questionIds: EXAM.questions.map(q => q.id), answers: EXAM.answers
+        }
+      };
+      store.set(KEY_PENDING, pending);  // jaga-jaga bila pengiriman gagal
+      store.del(KEY_SESI);
+      kirimPending(pending);
+    }
+
+    function kirimPending(pending) {
+      showOnly('sendingView');
+      $('sendingMsg').classList.remove('hidden');
+      $('sendingError').classList.add('hidden');
+      $('btnRetry').disabled = true;
+      api('POST', pending.payload).then(data => {
+        store.del(KEY_PENDING);
+        APP_DATA.riwayat = data.riwayat || APP_DATA.riwayat;
+        renderRiwayat(APP_DATA.riwayat);
+        tampilkanHasil(pending, data.hasil);
+      }).catch(err => {
+        $('sendingMsg').classList.add('hidden');
+        $('sendingError').classList.remove('hidden');
+        $('sendingErrorText').textContent = err.message;
+        $('btnRetry').disabled = false;
+      });
+    }
+    function kirimUlangPending() {
+      const p = store.get(KEY_PENDING);
+      if (p) kirimPending(p);
+    }
+    function checkPending() {
+      const p = store.get(KEY_PENDING);
+      $('pendingBanner').classList.toggle('hidden', !p);
+      if (p) $('pendingText').textContent = `${p.payload.nama} · ${p.payload.paket} · ${p.payload.questionIds.length} soal.`;
+    }
+    function buangPending() {
+      if (!confirm('Jawaban yang belum terkirim akan dihapus permanen. Lanjutkan?')) return;
+      store.del(KEY_PENDING);
+      checkPending();
+    }
+
+    /* ---------- Hasil ---------- */
+    let HASIL = null;
+
+    function tampilkanHasil(pending, hasil) {
+      EXAM = pending.exam;
+      const map = {};
+      hasil.rincian.forEach(r => { map[r.id] = r; });
+      HASIL = { map, hasil };
+
+      showOnly('resultView');
+      $('resTitle').textContent = `Hasil ${EXAM.paketLabel}`;
+      $('resSubtitle').textContent = `Peserta: ${hasil.nama}${pending.isAuto ? ' (dikumpulkan otomatis karena waktu habis)' : ''}`;
+      $('resNilai').textContent = `${hasil.nilai}%`;
+      $('resPck').textContent = `${hasil.pckBenar} / ${hasil.nPck}`;
+      $('resSjt').textContent = `${hasil.poinSjt} / ${hasil.maksSjt}`;
+      $('resDurasi').textContent = `${Math.floor(pending.durasiDetik / 60)} mnt ${pending.durasiDetik % 60} dtk`;
+
+      const box = $('resStatusBox');
+      box.classList.remove('status-pass', 'status-fail');
+      const capai = hasil.nilai >= TARGET_LATIHAN;
+      box.classList.add(capai ? 'status-pass' : 'status-fail');
+      $('resStatusText').textContent = capai
+        ? `Mencapai target latihan (≥ ${TARGET_LATIHAN}%)`
+        : `Belum mencapai target latihan (< ${TARGET_LATIHAN}%)`;
+
+      // Rekap per kompetensi, PCK dan SJT dipisah.
+      const rekap = {};
+      hasil.rincian.forEach(r => {
+        const kode = (String(r.kl).split('·')[0] || r.kl || 'Lainnya').trim();
+        const key = kode + '|' + r.jenis;
+        rekap[key] = rekap[key] || { kode, jenis: r.jenis, count: 0, skor: 0, maks: 0 };
+        rekap[key].count++; rekap[key].skor += r.skor; rekap[key].maks += r.maks;
+      });
+      $('klAnalysisBody').innerHTML = Object.values(rekap)
+        .sort((a, b) => a.jenis.localeCompare(b.jenis) || a.kode.localeCompare(b.kode, 'id', { numeric: true }))
+        .map(d => {
+          const pct = d.maks ? Math.round(d.skor / d.maks * 100) : 0;
+          return `<tr><td><strong>${escapeHtml(d.kode)}</strong></td><td>${escapeHtml(d.jenis)}</td><td>${d.count} soal</td>` +
+            `<td>${d.skor} / ${d.maks}</td><td><strong style="color:${pct >= TARGET_LATIHAN ? '#16a34a' : '#dc2626'};">${pct}%</strong></td></tr>`;
+        }).join('');
+
+      $('filterReview').value = 'all';
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      if (!HASIL) return;
+      const filter = $('filterReview').value;
+      const container = $('reviewContainer');
+      container.innerHTML = '';
+      EXAM.questions.forEach((q, idx) => {
+        const r = HASIL.map[q.id];
+        if (!r) return;
+        const isDoubt = Boolean(EXAM.doubts[q.id]);
+        if (filter === 'need_review' && r.skor === r.maks) return;
+        if (filter === 'doubt' && !isDoubt) return;
+
+        const jawabTampil = r.dipilih ? hurufTampil(q.id, r.dipilih) : '';
+        let badge;
+        if (q.jenis === 'PCK') {
+          badge = r.skor === 1
+            ? `<span style="color:#16a34a; font-weight:700;">✓ Benar (Jawaban: ${jawabTampil})</span>`
+            : `<span style="color:#dc2626; font-weight:700;">✗ Keliru (Jawaban: ${jawabTampil || 'Kosong'} · Kunci: ${hurufTampil(q.id, r.kunci)})</span>`;
+        } else {
+          badge = `<span style="color:#0f4c81; font-weight:700;">Pilihan: ${jawabTampil || 'Kosong'} (Poin: ${r.skor} / 5 · Terbaik: ${hurufTampil(q.id, r.terbaik)})</span>`;
+        }
+
+        let opsiHtml = '<ul style="margin:10px 0 0 18px; font-size:0.9rem;">';
+        EXAM.order[q.id].forEach((asli, i) => {
+          const info = q.jenis === 'PCK'
+            ? (asli === r.kunci ? ' <strong>[Kunci]</strong>' : '')
+            : ` <strong>[Bobot: ${r.bobot && r.bobot[asli] != null ? r.bobot[asli] : '-'}]</strong>`;
+          const hl = asli === r.dipilih ? 'background:#fef9c3; padding:2px 6px; border-radius:4px;' : '';
+          opsiHtml += `<li style="margin-bottom:4px; ${hl}"><strong>${LETTERS[i]}.</strong> ${escapeHtml(q.opsi[asli])}${info}</li>`;
+        });
+        opsiHtml += '</ul>';
+
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <strong>No. ${idx + 1} · ${escapeHtml(q.id)} (${escapeHtml(q.kl)})${isDoubt ? ' · <span style="color:#ca8a04;">Ragu</span>' : ''}</strong>
+            ${badge}
+          </div>
+          <div style="font-size:0.95rem; white-space:pre-line;">${escapeHtml(q.soal)}</div>
+          ${opsiHtml}
+          <div class="pembahasan-box"><strong>Pembahasan:</strong> ${escapeHtml(r.pembahasan || 'Tidak ada catatan pembahasan.')}</div>`;
+        container.appendChild(card);
+      });
+      if (!container.children.length) {
+        container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Tidak ada soal yang sesuai dengan filter ini.</p>';
+      }
+    }
+
+    function renderRiwayat(list) {
+      const tbody = $('riwayatTableBody');
+      if (!list || !list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada riwayat pengerjaan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>${escapeHtml(r.waktu)}</td>
+          <td><strong>${escapeHtml(r.nama)}</strong></td>
+          <td>${escapeHtml(r.paket)}</td>
+          <td>${Number(r.pckBenar)}/${Number(r.jumlahPck)}</td>
+          <td>${Number(r.poinSjt)}/${Number(r.maksSjt)}</td>
+          <td><strong style="color:${r.nilai >= TARGET_LATIHAN ? '#16a34a' : '#dc2626'};">${Number(r.nilai)}%</strong></td>
+        </tr>`).join('');
+    }
+
+    function backToHome() {
+      showOnly('homeView');
+      checkSavedSimulasi();
+      checkPending();
+    }
+  </script>
+</body>
+</html>
