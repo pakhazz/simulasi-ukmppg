@@ -581,6 +581,7 @@
           </div>
           <div class="q-stem" id="qStemText"></div>
           <div class="options-list" id="qOptionsContainer"></div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Pintasan: <b>A–E</b> pilih jawaban · <b>R</b> ragu-ragu · <b>←</b> / <b>→</b> pindah soal</div>
           <div class="q-footer">
             <button class="btn btn-outline" id="btnPrev" onclick="goQuestion(-1)">← Sebelumnya</button>
             <label style="display:flex; align-items:center; gap:8px; background:var(--warning-bg); padding:8px 14px; border-radius:8px; border:1px solid var(--warning); cursor:pointer; font-weight:600; font-size:0.9rem;">
@@ -814,6 +815,26 @@
       return order;
     }
 
+    /* Sampel berstrata: setiap kode kompetensi (bagian sebelum "·" di kolom KL / Kompetensi,
+       mis. KL-7, PSE, FPPN) mendapat minimal 1 soal bila kuota mencukupi; sisa kuota diisi acak
+       dari soal yang belum terpilih, sehingga proporsinya tetap mengikuti isi bank soal. */
+    function kodeKompetensi(q) { return (String(q.kl).split('·')[0] || q.kl || 'Lainnya').trim(); }
+    function ambilBerstrata(pool, jumlah) {
+      if (pool.length <= jumlah) return shuffleArray(pool);
+      const strata = {};
+      pool.forEach(q => { const k = kodeKompetensi(q); (strata[k] = strata[k] || []).push(q); });
+      const terpilih = [];
+      const dipakai = new Set();
+      shuffleArray(Object.keys(strata)).slice(0, jumlah).forEach(kode => {
+        const q = strata[kode][Math.floor(Math.random() * strata[kode].length)];
+        terpilih.push(q); dipakai.add(q.id);
+      });
+      shuffleArray(pool.filter(q => !dipakai.has(q.id)))
+        .slice(0, jumlah - terpilih.length)
+        .forEach(q => terpilih.push(q));
+      return shuffleArray(terpilih);
+    }
+
     async function startSimulasi() {
       const nama = $('simNama').value.trim();
       if (!nama) { await pesan('warning', 'Nama belum diisi', 'Silakan isi Nama Peserta PPG terlebih dahulu.'); $('simNama').focus(); return; }
@@ -821,9 +842,9 @@
         text: 'Sesi simulasi lama yang belum selesai akan dihapus.', ok: 'Ya, mulai baru', warnaOk: WARNA.merah }))) return;
 
       const durasiMenit = Number($('simDurasi').value) || 120;
-      // Ambil acak 35 PCK + 30 SJT dari seluruh paket (atau semua bila bank soal lebih sedikit).
-      const pck = shuffleArray(APP_DATA.soalList.filter(s => s.jenis === 'PCK')).slice(0, SIM_PCK);
-      const sjt = shuffleArray(APP_DATA.soalList.filter(s => s.jenis === 'SJT')).slice(0, SIM_SJT);
+      // Ambil 35 PCK + 30 SJT dengan sampel berstrata per kompetensi.
+      const pck = ambilBerstrata(APP_DATA.soalList.filter(s => s.jenis === 'PCK'), SIM_PCK);
+      const sjt = ambilBerstrata(APP_DATA.soalList.filter(s => s.jenis === 'SJT'), SIM_SJT);
       const soal = $('simUrutan').value === 'sesi' ? [...pck, ...sjt] : shuffleArray([...pck, ...sjt]);
       const now = Date.now();
       EXAM = {
@@ -911,6 +932,23 @@
     }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && EXAM && !EXAM.submitting && !$('examView').classList.contains('hidden')) startClock();
+    });
+
+    /* Pintasan keyboard di ruang ujian: A–E pilih jawaban, R ragu-ragu, ← / → pindah soal. */
+    document.addEventListener('keydown', e => {
+      if (!EXAM || EXAM.submitting || $('examView').classList.contains('hidden')) return;
+      if (adaSwal() && Swal.isVisible()) return;
+      if ($('confirmModal').classList.contains('open')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if ((tag === 'input' && e.target.type === 'text') || tag === 'textarea' || tag === 'select') return;
+      const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+      const q = EXAM.questions[EXAM.currentIndex];
+      const i = LETTERS.indexOf(key);
+      if (i >= 0 && i < EXAM.order[q.id].length) { e.preventDefault(); selectOption(EXAM.order[q.id][i]); }
+      else if (key === 'R') { e.preventDefault(); $('chkDoubt').checked = !$('chkDoubt').checked; toggleDoubt(); }
+      else if (key === 'ArrowRight') { e.preventDefault(); goQuestion(1); }
+      else if (key === 'ArrowLeft') { e.preventDefault(); goQuestion(-1); }
     });
 
     function changeFont(delta) {
@@ -1111,7 +1149,7 @@
       // Rekap per kompetensi, PCK dan SJT dipisah.
       const rekap = {};
       hasil.rincian.forEach(r => {
-        const kode = (String(r.kl).split('·')[0] || r.kl || 'Lainnya').trim();
+        const kode = kodeKompetensi(r);
         const key = kode + '|' + r.jenis;
         rekap[key] = rekap[key] || { kode, jenis: r.jenis, count: 0, skor: 0, maks: 0 };
         rekap[key].count++; rekap[key].skor += r.skor; rekap[key].maks += r.maks;
