@@ -433,6 +433,18 @@
   <style>
     .swal2-popup { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; border-radius: 12px; }
     .swal2-html-container { font-size: 0.95rem; }
+    .donasi-card { border: 1px solid #fde68a; background: linear-gradient(135deg, #fffbeb, #fff); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .donasi-teks { flex: 1 1 280px; }
+    .donasi-teks h3 { font-size: 1.05rem; color: #92400e; margin-bottom: 6px; }
+    .donasi-teks p { font-size: 0.9rem; color: var(--text); margin-bottom: 12px; }
+    .donasi-tombol { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-donasi { background: #f59e0b; color: #1e293b; text-decoration: none; }
+    .btn-donasi:hover { background: #d97706; color: #fff; }
+    .donasi-qris { text-align: center; }
+    .donasi-qris img { width: 140px; height: 140px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 6px; cursor: zoom-in; }
+    .donasi-qris div { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .footer-app { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 10px 0 24px; }
+    .footer-app a { color: #b45309; font-weight: 700; text-decoration: none; }
     .swal-rekap { text-align: left; margin: 0 auto; display: inline-block; line-height: 1.9; }
   </style>
 </head>
@@ -553,6 +565,7 @@
           </table>
         </div>
       </div>
+      <div id="footerDonasi" class="footer-app hidden"></div>
     </section>
 
     <!-- WORKSPACE CBT -->
@@ -665,6 +678,7 @@
         <div class="card-desc" style="margin-bottom:12px;">Huruf opsi mengikuti urutan acak yang Anda lihat saat mengerjakan.</div>
         <div id="reviewContainer"></div>
       </div>
+      <div id="donasiCard" class="donasi-card hidden"></div>
     </section>
   </main>
 
@@ -686,6 +700,21 @@
     const TARGET_LATIHAN = 70; // target pribadi (%), bukan batas lulus resmi
     const SIM_PCK = 35;        // jumlah PCK yang diambil acak dari bank soal untuk simulasi (UP 2025: 35)
     const SIM_SJT = 30;        // jumlah SJT yang diambil acak dari bank soal untuk simulasi (UP 2025: 30)
+
+    /* ============ DUKUNGAN / DONASI (opsional) ============
+       Isi minimal satu tautan atau gambar QRIS. Bila semuanya kosong, bagian donasi tidak tampil.
+       - url  : tautan halaman dukungan Anda (harus diawali https://), mis. halaman Saweria atau Trakteer.
+       - qris : nama file gambar QRIS yang diunggah ke repositori yang sama, mis. 'qris.png'.        */
+    const DONASI = {
+      judul: 'Dukung pengembangan aplikasi ini',
+      pesan: 'Aplikasi latihan ini dibuat sendiri dan gratis dipakai. Kalau terasa membantu persiapan UP, dukungan sukarela Anda membantu saya terus menambah soal dan fitur. Terima kasih!',
+      pembuat: '',            // nama Anda, mis. 'Pak Fulan, Guru Matematika' (boleh dikosongkan)
+      tautan: [
+        { label: '☕ Dukung lewat Saweria', url: 'https://saweria.co/pakhazz' }
+      ],
+      qris: ''                // mis. 'qris.png'
+    };
+    /* ===================================================== */
     /* ===================================================================================== */
 
     const KEY_SESI = 'up_ppg_simulasi_v2';
@@ -792,6 +821,7 @@
       sel.appendChild(optAll);
 
       renderRiwayat(APP_DATA.riwayat);
+      renderDonasi();
       showOnly('homeView');
       checkSavedSimulasi();
       checkPending();
@@ -1230,6 +1260,42 @@
           <td>${Number(r.poinSjt)}/${Number(r.maksSjt)}</td>
           <td><strong style="color:${r.nilai >= TARGET_LATIHAN ? '#16a34a' : '#dc2626'};">${Number(r.nilai)}%</strong></td>
         </tr>`).join('');
+    }
+
+    /* ---------- Donasi ---------- */
+    function tautanDonasi() {
+      return (DONASI.tautan || []).filter(t => t && /^https:\/\//.test(String(t.url || '').trim()));
+    }
+    function renderDonasi() {
+      const links = tautanDonasi();
+      const qris = String(DONASI.qris || '').trim();
+      const aktif = links.length > 0 || qris !== '';
+      $('donasiCard').classList.toggle('hidden', !aktif);
+      $('footerDonasi').classList.toggle('hidden', !aktif);
+      if (!aktif) return;
+
+      const tombol = links.map(t =>
+        `<a class="btn btn-donasi" href="${escapeHtml(t.url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.label || 'Dukung')}</a>`).join('');
+      $('donasiCard').innerHTML = `
+        <div class="donasi-teks">
+          <h3>💛 ${escapeHtml(DONASI.judul)}</h3>
+          <p>${escapeHtml(DONASI.pesan)}${DONASI.pembuat ? `<br><span style="color:var(--muted);">— ${escapeHtml(DONASI.pembuat)}</span>` : ''}</p>
+          <div class="donasi-tombol">${tombol}</div>
+        </div>
+        ${qris ? `<div class="donasi-qris"><img src="${escapeHtml(qris)}" alt="QRIS donasi" onclick="perbesarQris()" onerror="this.parentElement.style.display='none'"><div>Pindai QRIS · klik untuk memperbesar</div></div>` : ''}`;
+
+      const target = links.length ? `href="${escapeHtml(links[0].url.trim())}" target="_blank" rel="noopener noreferrer"` : `href="#" onclick="perbesarQris(); return false;"`;
+      $('footerDonasi').innerHTML = `Dibuat dengan sederhana untuk sesama peserta PPG${DONASI.pembuat ? ' oleh ' + escapeHtml(DONASI.pembuat) : ''}. <a ${target}>💛 Dukung pembuat</a>`;
+    }
+    function perbesarQris() {
+      const qris = String(DONASI.qris || '').trim();
+      if (!qris) return;
+      if (adaSwal()) {
+        Swal.fire({ title: 'Donasi via QRIS', text: 'Pindai dengan aplikasi bank atau dompet digital Anda.',
+          imageUrl: qris, imageWidth: 280, imageAlt: 'QRIS donasi', confirmButtonText: 'Tutup', confirmButtonColor: WARNA.primer });
+      } else {
+        window.open(qris, '_blank');
+      }
     }
 
     function backToHome() {
