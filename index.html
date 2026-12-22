@@ -293,15 +293,29 @@
     }
 
     .q-footer {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
       margin-top: 22px;
       padding-top: 16px;
       border-top: 1px solid #e2e8f0;
     }
+
+    .q-footer #btnPrev { justify-self: start; }
+    .q-footer #btnNext, .q-footer #btnFinish { justify-self: end; grid-column: 3; }
+    .ragu-box { display: flex; align-items: center; gap: 8px; background: var(--warning-bg); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--warning); cursor: pointer; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+    .ragu-box input { width: 16px; height: 16px; }
+    .lbl-short { display: none; }
+    .shortcut-hint { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    @media (max-width: 560px) {
+      .lbl-long { display: none; }
+      .lbl-short { display: inline; }
+      .q-footer { gap: 8px; }
+      .q-footer .btn, .ragu-box { padding: 10px 12px; font-size: 0.88rem; }
+      .q-footer #btnPrev, .q-footer #btnNext, .q-footer #btnFinish { width: 100%; justify-self: stretch; }
+    }
+    @media (hover: none), (max-width: 700px) { .shortcut-hint { display: none; } }
 
     /* Navigation Grid */
     .nav-panel {
@@ -597,17 +611,15 @@
           </div>
           <div class="q-stem" id="qStemText"></div>
           <div class="options-list" id="qOptionsContainer"></div>
-          <div style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Pintasan: <b>A–E</b> pilih jawaban · <b>R</b> ragu-ragu · <b>←</b> / <b>→</b> pindah soal</div>
+          <div class="shortcut-hint">Pintasan: <b>A–E</b> pilih jawaban · <b>R</b> ragu-ragu · <b>←</b> / <b>→</b> pindah soal</div>
           <div class="q-footer">
-            <button class="btn btn-outline" id="btnPrev" onclick="goQuestion(-1)">← Sebelumnya</button>
-            <label style="display:flex; align-items:center; gap:8px; background:var(--warning-bg); padding:8px 14px; border-radius:8px; border:1px solid var(--warning); cursor:pointer; font-weight:600; font-size:0.9rem;">
-              <input type="checkbox" id="chkDoubt" onchange="toggleDoubt()" style="width:16px; height:16px;" />
-              Ragu-Ragu
+            <button class="btn btn-outline" id="btnPrev" onclick="goQuestion(-1)">← <span class="lbl-long">Sebelumnya</span><span class="lbl-short">Kembali</span></button>
+            <label class="ragu-box">
+              <input type="checkbox" id="chkDoubt" onchange="toggleDoubt()" />
+              <span class="lbl-long">Ragu-Ragu</span><span class="lbl-short">Ragu</span>
             </label>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-primary" id="btnNext" onclick="goQuestion(1)">Selanjutnya →</button>
-              <button class="btn btn-success" id="btnFinish" onclick="openConfirmModal()">Selesai Ujian ✓</button>
-            </div>
+            <button class="btn btn-primary" id="btnNext" onclick="goQuestion(1)"><span class="lbl-long">Selanjutnya</span><span class="lbl-short">Lanjut</span> →</button>
+            <button class="btn btn-success hidden" id="btnFinish" onclick="openConfirmModal()">Selesai ✓</button>
           </div>
         </div>
         <aside class="nav-panel">
@@ -618,6 +630,7 @@
             <span><i class="legend-dot" style="background:#fff; border:1px solid #cbd5e1;"></i>Kosong</span>
           </div>
           <div class="nav-grid" id="navGrid"></div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">Tombol <b>Selesai</b> ada di soal terakhir. Klik nomor terakhir untuk langsung ke sana.</div>
         </aside>
       </div>
     </section>
@@ -678,7 +691,7 @@
             <option value="doubt">Hanya Soal yang Ditandai Ragu-Ragu</option>
           </select>
         </div>
-        <div class="card-desc" style="margin-bottom:12px;">Huruf opsi mengikuti urutan acak yang Anda lihat saat mengerjakan.</div>
+        <div class="card-desc" style="margin-bottom:12px;">Opsi di bawah ditampilkan dalam <b>urutan asli bank soal</b>, sehingga hurufnya cocok dengan teks pembahasan. Keterangan "saat ujian: …" menunjukkan huruf yang Anda lihat ketika mengerjakan (urutan opsi diacak).</div>
         <div id="reviewContainer"></div>
       </div>
       <div id="donasiCard" class="donasi-card hidden"></div>
@@ -1017,8 +1030,10 @@
       });
 
       $('chkDoubt').checked = Boolean(EXAM.doubts[q.id]);
+      const terakhir = idx === total - 1;
       $('btnPrev').disabled = idx === 0;
-      $('btnNext').disabled = idx === total - 1;
+      $('btnNext').classList.toggle('hidden', terakhir);
+      $('btnFinish').classList.toggle('hidden', !terakhir);
       $('examProgressText').textContent = `Terjawab: ${Object.keys(EXAM.answers).length} / ${total}`;
       updateNavGridHighlight();
     }
@@ -1211,23 +1226,27 @@
         if (filter === 'need_review' && r.skor === r.maks) return;
         if (filter === 'doubt' && !isDoubt) return;
 
-        const jawabTampil = r.dipilih ? hurufTampil(q.id, r.dipilih) : '';
+        // Huruf di sini = huruf ASLI bank soal, supaya cocok dengan teks pembahasan.
+        const jawab = r.dipilih || '';
         let badge;
         if (q.jenis === 'PCK') {
           badge = r.skor === 1
-            ? `<span style="color:#16a34a; font-weight:700;">✓ Benar (Jawaban: ${jawabTampil})</span>`
-            : `<span style="color:#dc2626; font-weight:700;">✗ Keliru (Jawaban: ${jawabTampil || 'Kosong'} · Kunci: ${hurufTampil(q.id, r.kunci)})</span>`;
+            ? `<span style="color:#16a34a; font-weight:700;">✓ Benar (Jawaban: ${jawab})</span>`
+            : `<span style="color:#dc2626; font-weight:700;">✗ Keliru (Jawaban: ${jawab || 'Kosong'} · Kunci: ${r.kunci})</span>`;
         } else {
-          badge = `<span style="color:#0f4c81; font-weight:700;">Pilihan: ${jawabTampil || 'Kosong'} (Poin: ${r.skor} / 5 · Terbaik: ${hurufTampil(q.id, r.terbaik)})</span>`;
+          badge = `<span style="color:#0f4c81; font-weight:700;">Pilihan: ${jawab || 'Kosong'} (Poin: ${r.skor} / 5 · Terbaik: ${r.terbaik})</span>`;
         }
 
-        let opsiHtml = '<ul style="margin:10px 0 0 18px; font-size:0.9rem;">';
-        EXAM.order[q.id].forEach((asli, i) => {
+        let opsiHtml = '<ul style="margin:10px 0 0 18px; font-size:0.9rem; list-style:none;">';
+        LETTERS.filter(l => q.opsi[l]).forEach(asli => {
           const info = q.jenis === 'PCK'
-            ? (asli === r.kunci ? ' <strong>[Kunci]</strong>' : '')
+            ? (asli === r.kunci ? ' <strong style="color:#16a34a;">[Kunci]</strong>' : '')
             : ` <strong>[Bobot: ${r.bobot && r.bobot[asli] != null ? r.bobot[asli] : '-'}]</strong>`;
+          const mine = asli === r.dipilih ? ' <strong style="color:#b45309;">← Jawaban Anda</strong>' : '';
+          const tampil = hurufTampil(q.id, asli);
+          const saatUjian = tampil && tampil !== asli ? ` <span style="color:var(--muted); font-size:0.78rem;">(saat ujian: ${tampil})</span>` : '';
           const hl = asli === r.dipilih ? 'background:#fef9c3; padding:2px 6px; border-radius:4px;' : '';
-          opsiHtml += `<li style="margin-bottom:4px; ${hl}"><strong>${LETTERS[i]}.</strong> ${escapeHtml(q.opsi[asli])}${info}</li>`;
+          opsiHtml += `<li style="margin-bottom:6px; ${hl}"><strong>${asli}.</strong> ${escapeHtml(q.opsi[asli])}${info}${mine}${saatUjian}</li>`;
         });
         opsiHtml += '</ul>';
 
